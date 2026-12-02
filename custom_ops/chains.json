@@ -1,0 +1,516 @@
+[
+ {
+  "sin": "/decoder/model.1/block.0/Sin",
+  "x": "/decoder/model.0/Conv_output_0",
+  "alpha": "codec.decoder.model.1.block.0.alpha",
+  "C": 1536,
+  "out": "/decoder/model.1/block.0/Add_output_0",
+  "variant": "dup-init",
+  "remove": [
+   "/decoder/model.1/block.0/Mul",
+   "/decoder/model.1/block.0/Sin",
+   "/decoder/model.1/block.0/Constant",
+   "/decoder/model.1/block.0/Pow",
+   "/decoder/model.1/block.0/Reciprocal",
+   "/decoder/model.1/block.0/Mul_1",
+   "/decoder/model.1/block.0/Add"
+  ]
+ },
+ {
+  "sin": "/decoder/model.1/block.4/block/block.0/Sin",
+  "x": "/decoder/model.1/block.1/ConvTranspose_output_0",
+  "alpha": "codec.decoder.model.1.block.4.block.0.alpha",
+  "C": 768,
+  "out": "/decoder/model.1/block.4/block/block.0/Add_output_0",
+  "variant": "identity",
+  "remove": [
+   "/decoder/model.1/block.4/block/block.0/Mul",
+   "/decoder/model.1/block.4/block/block.0/Sin",
+   "/decoder/model.1/block.4/block/block.0/Constant",
+   "/decoder/model.1/block.4/block/block.0/Pow",
+   "/decoder/model.1/block.4/block/block.0/Reciprocal",
+   "/decoder/model.1/block.4/block/block.0/Mul_1",
+   "/decoder/model.1/block.4/block/block.0/Add",
+   "Identity_49"
+  ]
+ },
+ {
+  "sin": "/decoder/model.1/block.4/block/block.2/Sin",
+  "x": "/decoder/model.1/block.4/block/block.1/Conv_output_0",
+  "alpha": "codec.decoder.model.1.block.4.block.2.alpha",
+  "C": 768,
+  "out": "/decoder/model.1/block.4/block/block.2/Add_output_0",
+  "variant": "identity",
+  "remove": [
+   "/decoder/model.1/block.4/block/block.2/Mul",
+   "/decoder/model.1/block.4/block/block.2/Sin",
+   "/decoder/model.1/block.4/block/block.2/Constant",
+   "/decoder/model.1/block.4/block/block.2/Pow",
+   "/decoder/model.1/block.4/block/block.2/Reciprocal",
+   "/decoder/model.1/block.4/block/block.2/Mul_1",
+   "/decoder/model.1/block.4/block/block.2/Add",
+   "Identity_48"
+  ]
+ },
+ {
+  "sin": "/decoder/model.1/block.5/block/block.0/Sin",
+  "x": "/decoder/model.1/block.4/Add_output_0",
+  "alpha": "codec.decoder.model.1.block.5.block.0.alpha",
+  "C": 768,
+  "out": "/decoder/model.1/block.5/block/block.0/Add_output_0",
+  "variant": "identity",
+  "remove": [
+   "/decoder/model.1/block.5/block/block.0/Mul",
+   "/decoder/model.1/block.5/block/block.0/Sin",
+   "/decoder/model.1/block.5/block/block.0/Constant",
+   "/decoder/model.1/block.5/block/block.0/Pow",
+   "/decoder/model.1/block.5/block/block.0/Reciprocal",
+   "/decoder/model.1/block.5/block/block.0/Mul_1",
+   "/decoder/model.1/block.5/block/block.0/Add",
+   "Identity_47"
+  ]
+ },
+ {
+  "sin": "/decoder/model.1/block.5/block/block.2/Sin",
+  "x": "/decoder/model.1/block.5/block/block.1/Conv_output_0",
+  "alpha": "codec.decoder.model.1.block.5.block.2.alpha",
+  "C": 768,
+  "out": "/decoder/model.1/block.5/block/block.2/Add_output_0",
+  "variant": "identity",
+  "remove": [
+   "/decoder/model.1/block.5/block/block.2/Mul",
+   "/decoder/model.1/block.5/block/block.2/Sin",
+   "/decoder/model.1/block.5/block/block.2/Constant",
+   "/decoder/model.1/block.5/block/block.2/Pow",
+   "/decoder/model.1/block.5/block/block.2/Reciprocal",
+   "/decoder/model.1/block.5/block/block.2/Mul_1",
+   "/decoder/model.1/block.5/block/block.2/Add",
+   "Identity_46"
+  ]
+ },
+ {
+  "sin": "/decoder/model.1/block.8/block/block.0/Sin",
+  "x": "/decoder/model.1/block.5/Add_output_0",
+  "alpha": "codec.decoder.model.1.block.8.block.0.alpha",
+  "C": 768,
+  "out": "/decoder/model.1/block.8/block/block.0/Add_output_0",
+  "variant": "dup-init",
+  "remove": [
+   "/decoder/model.1/block.8/block/block.0/Mul",
+   "/decoder/model.1/block.8/block/block.0/Sin",
+   "/decoder/model.1/block.8/block/block.0/Constant",
+   "/decoder/model.1/block.8/block/block.0/Pow",
+   "/decoder/model.1/block.8/block/block.0/Reciprocal",
+   "/decoder/model.1/block.8/block/block.0/Mul_1",
+   "/decoder/model.1/block.8/block/block.0/Add"
+  ]
+ },
+ {
+  "sin": "/decoder/model.1/block.8/block/block.2/Sin",
+  "x": "/decoder/model.1/block.8/block/block.1/Conv_output_0",
+  "alpha": "codec.decoder.model.1.block.8.block.2.alpha",
+  "C": 768,
+  "out": "/decoder/model.1/block.8/block/block.2/Add_output_0",
+  "variant": "identity",
+  "remove": [
+   "/decoder/model.1/block.8/block/block.2/Mul",
+   "/decoder/model.1/block.8/block/block.2/Sin",
+   "/decoder/model.1/block.8/block/block.2/Constant",
+   "/decoder/model.1/block.8/block/block.2/Pow",
+   "/decoder/model.1/block.8/block/block.2/Reciprocal",
+   "/decoder/model.1/block.8/block/block.2/Mul_1",
+   "/decoder/model.1/block.8/block/block.2/Add",
+   "Identity_45"
+  ]
+ },
+ {
+  "sin": "/decoder/model.2/block.0/Sin",
+  "x": "/decoder/model.1/block.8/Add_output_0",
+  "alpha": "codec.decoder.model.2.block.0.alpha",
+  "C": 768,
+  "out": "/decoder/model.2/block.0/Add_output_0",
+  "variant": "dup-init",
+  "remove": [
+   "/decoder/model.2/block.0/Mul",
+   "/decoder/model.2/block.0/Sin",
+   "/decoder/model.2/block.0/Constant",
+   "/decoder/model.2/block.0/Pow",
+   "/decoder/model.2/block.0/Reciprocal",
+   "/decoder/model.2/block.0/Mul_1",
+   "/decoder/model.2/block.0/Add"
+  ]
+ },
+ {
+  "sin": "/decoder/model.2/block.4/block/block.0/Sin",
+  "x": "/decoder/model.2/block.1/ConvTranspose_output_0",
+  "alpha": "codec.decoder.model.2.block.4.block.0.alpha",
+  "C": 384,
+  "out": "/decoder/model.2/block.4/block/block.0/Add_output_0",
+  "variant": "identity",
+  "remove": [
+   "/decoder/model.2/block.4/block/block.0/Mul",
+   "/decoder/model.2/block.4/block/block.0/Sin",
+   "/decoder/model.2/block.4/block/block.0/Constant",
+   "/decoder/model.2/block.4/block/block.0/Pow",
+   "/decoder/model.2/block.4/block/block.0/Reciprocal",
+   "/decoder/model.2/block.4/block/block.0/Mul_1",
+   "/decoder/model.2/block.4/block/block.0/Add",
+   "Identity_44"
+  ]
+ },
+ {
+  "sin": "/decoder/model.2/block.4/block/block.2/Sin",
+  "x": "/decoder/model.2/block.4/block/block.1/Conv_output_0",
+  "alpha": "codec.decoder.model.2.block.4.block.2.alpha",
+  "C": 384,
+  "out": "/decoder/model.2/block.4/block/block.2/Add_output_0",
+  "variant": "identity",
+  "remove": [
+   "/decoder/model.2/block.4/block/block.2/Mul",
+   "/decoder/model.2/block.4/block/block.2/Sin",
+   "/decoder/model.2/block.4/block/block.2/Constant",
+   "/decoder/model.2/block.4/block/block.2/Pow",
+   "/decoder/model.2/block.4/block/block.2/Reciprocal",
+   "/decoder/model.2/block.4/block/block.2/Mul_1",
+   "/decoder/model.2/block.4/block/block.2/Add",
+   "Identity_43"
+  ]
+ },
+ {
+  "sin": "/decoder/model.2/block.5/block/block.0/Sin",
+  "x": "/decoder/model.2/block.4/Add_output_0",
+  "alpha": "codec.decoder.model.2.block.5.block.0.alpha",
+  "C": 384,
+  "out": "/decoder/model.2/block.5/block/block.0/Add_output_0",
+  "variant": "dup-init",
+  "remove": [
+   "/decoder/model.2/block.5/block/block.0/Mul",
+   "/decoder/model.2/block.5/block/block.0/Sin",
+   "/decoder/model.2/block.5/block/block.0/Constant",
+   "/decoder/model.2/block.5/block/block.0/Pow",
+   "/decoder/model.2/block.5/block/block.0/Reciprocal",
+   "/decoder/model.2/block.5/block/block.0/Mul_1",
+   "/decoder/model.2/block.5/block/block.0/Add"
+  ]
+ },
+ {
+  "sin": "/decoder/model.2/block.5/block/block.2/Sin",
+  "x": "/decoder/model.2/block.5/block/block.1/Conv_output_0",
+  "alpha": "codec.decoder.model.2.block.5.block.2.alpha",
+  "C": 384,
+  "out": "/decoder/model.2/block.5/block/block.2/Add_output_0",
+  "variant": "dup-init",
+  "remove": [
+   "/decoder/model.2/block.5/block/block.2/Mul",
+   "/decoder/model.2/block.5/block/block.2/Sin",
+   "/decoder/model.2/block.5/block/block.2/Constant",
+   "/decoder/model.2/block.5/block/block.2/Pow",
+   "/decoder/model.2/block.5/block/block.2/Reciprocal",
+   "/decoder/model.2/block.5/block/block.2/Mul_1",
+   "/decoder/model.2/block.5/block/block.2/Add"
+  ]
+ },
+ {
+  "sin": "/decoder/model.2/block.8/block/block.0/Sin",
+  "x": "/decoder/model.2/block.5/Add_output_0",
+  "alpha": "codec.decoder.model.2.block.8.block.0.alpha",
+  "C": 384,
+  "out": "/decoder/model.2/block.8/block/block.0/Add_output_0",
+  "variant": "dup-init",
+  "remove": [
+   "/decoder/model.2/block.8/block/block.0/Mul",
+   "/decoder/model.2/block.8/block/block.0/Sin",
+   "/decoder/model.2/block.8/block/block.0/Constant",
+   "/decoder/model.2/block.8/block/block.0/Pow",
+   "/decoder/model.2/block.8/block/block.0/Reciprocal",
+   "/decoder/model.2/block.8/block/block.0/Mul_1",
+   "/decoder/model.2/block.8/block/block.0/Add"
+  ]
+ },
+ {
+  "sin": "/decoder/model.2/block.8/block/block.2/Sin",
+  "x": "/decoder/model.2/block.8/block/block.1/Conv_output_0",
+  "alpha": "codec.decoder.model.2.block.8.block.2.alpha",
+  "C": 384,
+  "out": "/decoder/model.2/block.8/block/block.2/Add_output_0",
+  "variant": "dup-init",
+  "remove": [
+   "/decoder/model.2/block.8/block/block.2/Mul",
+   "/decoder/model.2/block.8/block/block.2/Sin",
+   "/decoder/model.2/block.8/block/block.2/Constant",
+   "/decoder/model.2/block.8/block/block.2/Pow",
+   "/decoder/model.2/block.8/block/block.2/Reciprocal",
+   "/decoder/model.2/block.8/block/block.2/Mul_1",
+   "/decoder/model.2/block.8/block/block.2/Add"
+  ]
+ },
+ {
+  "sin": "/decoder/model.3/block.0/Sin",
+  "x": "/decoder/model.2/block.8/Add_output_0",
+  "alpha": "codec.decoder.model.3.block.0.alpha",
+  "C": 384,
+  "out": "/decoder/model.3/block.0/Add_output_0",
+  "variant": "dup-init",
+  "remove": [
+   "/decoder/model.3/block.0/Mul",
+   "/decoder/model.3/block.0/Sin",
+   "/decoder/model.3/block.0/Constant",
+   "/decoder/model.3/block.0/Pow",
+   "/decoder/model.3/block.0/Reciprocal",
+   "/decoder/model.3/block.0/Mul_1",
+   "/decoder/model.3/block.0/Add"
+  ]
+ },
+ {
+  "sin": "/decoder/model.3/block.4/block/block.0/Sin",
+  "x": "/decoder/model.3/block.1/ConvTranspose_output_0",
+  "alpha": "codec.decoder.model.3.block.4.block.0.alpha",
+  "C": 192,
+  "out": "/decoder/model.3/block.4/block/block.0/Add_output_0",
+  "variant": "identity",
+  "remove": [
+   "/decoder/model.3/block.4/block/block.0/Mul",
+   "/decoder/model.3/block.4/block/block.0/Sin",
+   "/decoder/model.3/block.4/block/block.0/Constant",
+   "/decoder/model.3/block.4/block/block.0/Pow",
+   "/decoder/model.3/block.4/block/block.0/Reciprocal",
+   "/decoder/model.3/block.4/block/block.0/Mul_1",
+   "/decoder/model.3/block.4/block/block.0/Add",
+   "Identity_42"
+  ]
+ },
+ {
+  "sin": "/decoder/model.3/block.4/block/block.2/Sin",
+  "x": "/decoder/model.3/block.4/block/block.1/Conv_output_0",
+  "alpha": "codec.decoder.model.3.block.4.block.2.alpha",
+  "C": 192,
+  "out": "/decoder/model.3/block.4/block/block.2/Add_output_0",
+  "variant": "identity",
+  "remove": [
+   "/decoder/model.3/block.4/block/block.2/Mul",
+   "/decoder/model.3/block.4/block/block.2/Sin",
+   "/decoder/model.3/block.4/block/block.2/Constant",
+   "/decoder/model.3/block.4/block/block.2/Pow",
+   "/decoder/model.3/block.4/block/block.2/Reciprocal",
+   "/decoder/model.3/block.4/block/block.2/Mul_1",
+   "/decoder/model.3/block.4/block/block.2/Add",
+   "Identity_41"
+  ]
+ },
+ {
+  "sin": "/decoder/model.3/block.5/block/block.0/Sin",
+  "x": "/decoder/model.3/block.4/Add_output_0",
+  "alpha": "codec.decoder.model.3.block.5.block.0.alpha",
+  "C": 192,
+  "out": "/decoder/model.3/block.5/block/block.0/Add_output_0",
+  "variant": "identity",
+  "remove": [
+   "/decoder/model.3/block.5/block/block.0/Mul",
+   "/decoder/model.3/block.5/block/block.0/Sin",
+   "/decoder/model.3/block.5/block/block.0/Constant",
+   "/decoder/model.3/block.5/block/block.0/Pow",
+   "/decoder/model.3/block.5/block/block.0/Reciprocal",
+   "/decoder/model.3/block.5/block/block.0/Mul_1",
+   "/decoder/model.3/block.5/block/block.0/Add",
+   "Identity_40"
+  ]
+ },
+ {
+  "sin": "/decoder/model.3/block.5/block/block.2/Sin",
+  "x": "/decoder/model.3/block.5/block/block.1/Conv_output_0",
+  "alpha": "codec.decoder.model.3.block.5.block.2.alpha",
+  "C": 192,
+  "out": "/decoder/model.3/block.5/block/block.2/Add_output_0",
+  "variant": "identity",
+  "remove": [
+   "/decoder/model.3/block.5/block/block.2/Mul",
+   "/decoder/model.3/block.5/block/block.2/Sin",
+   "/decoder/model.3/block.5/block/block.2/Constant",
+   "/decoder/model.3/block.5/block/block.2/Pow",
+   "/decoder/model.3/block.5/block/block.2/Reciprocal",
+   "/decoder/model.3/block.5/block/block.2/Mul_1",
+   "/decoder/model.3/block.5/block/block.2/Add",
+   "Identity_39"
+  ]
+ },
+ {
+  "sin": "/decoder/model.3/block.8/block/block.0/Sin",
+  "x": "/decoder/model.3/block.5/Add_output_0",
+  "alpha": "codec.decoder.model.3.block.8.block.0.alpha",
+  "C": 192,
+  "out": "/decoder/model.3/block.8/block/block.0/Add_output_0",
+  "variant": "identity",
+  "remove": [
+   "/decoder/model.3/block.8/block/block.0/Mul",
+   "/decoder/model.3/block.8/block/block.0/Sin",
+   "/decoder/model.3/block.8/block/block.0/Constant",
+   "/decoder/model.3/block.8/block/block.0/Pow",
+   "/decoder/model.3/block.8/block/block.0/Reciprocal",
+   "/decoder/model.3/block.8/block/block.0/Mul_1",
+   "/decoder/model.3/block.8/block/block.0/Add",
+   "Identity_38"
+  ]
+ },
+ {
+  "sin": "/decoder/model.3/block.8/block/block.2/Sin",
+  "x": "/decoder/model.3/block.8/block/block.1/Conv_output_0",
+  "alpha": "codec.decoder.model.3.block.8.block.2.alpha",
+  "C": 192,
+  "out": "/decoder/model.3/block.8/block/block.2/Add_output_0",
+  "variant": "identity",
+  "remove": [
+   "/decoder/model.3/block.8/block/block.2/Mul",
+   "/decoder/model.3/block.8/block/block.2/Sin",
+   "/decoder/model.3/block.8/block/block.2/Constant",
+   "/decoder/model.3/block.8/block/block.2/Pow",
+   "/decoder/model.3/block.8/block/block.2/Reciprocal",
+   "/decoder/model.3/block.8/block/block.2/Mul_1",
+   "/decoder/model.3/block.8/block/block.2/Add",
+   "Identity_37"
+  ]
+ },
+ {
+  "sin": "/decoder/model.4/block.0/Sin",
+  "x": "/decoder/model.3/block.8/Add_output_0",
+  "alpha": "codec.decoder.model.4.block.0.alpha",
+  "C": 192,
+  "out": "/decoder/model.4/block.0/Add_output_0",
+  "variant": "identity",
+  "remove": [
+   "/decoder/model.4/block.0/Mul",
+   "/decoder/model.4/block.0/Sin",
+   "/decoder/model.4/block.0/Constant",
+   "/decoder/model.4/block.0/Pow",
+   "/decoder/model.4/block.0/Reciprocal",
+   "/decoder/model.4/block.0/Mul_1",
+   "/decoder/model.4/block.0/Add",
+   "Identity_36"
+  ]
+ },
+ {
+  "sin": "/decoder/model.4/block.4/block/block.0/Sin",
+  "x": "/decoder/model.4/block.1/ConvTranspose_output_0",
+  "alpha": "codec.decoder.model.4.block.4.block.0.alpha",
+  "C": 96,
+  "out": "/decoder/model.4/block.4/block/block.0/Add_output_0",
+  "variant": "identity",
+  "remove": [
+   "/decoder/model.4/block.4/block/block.0/Mul",
+   "/decoder/model.4/block.4/block/block.0/Sin",
+   "/decoder/model.4/block.4/block/block.0/Constant",
+   "/decoder/model.4/block.4/block/block.0/Pow",
+   "/decoder/model.4/block.4/block/block.0/Reciprocal",
+   "/decoder/model.4/block.4/block/block.0/Mul_1",
+   "/decoder/model.4/block.4/block/block.0/Add",
+   "Identity_35"
+  ]
+ },
+ {
+  "sin": "/decoder/model.4/block.4/block/block.2/Sin",
+  "x": "/decoder/model.4/block.4/block/block.1/Conv_output_0",
+  "alpha": "codec.decoder.model.4.block.4.block.2.alpha",
+  "C": 96,
+  "out": "/decoder/model.4/block.4/block/block.2/Add_output_0",
+  "variant": "identity",
+  "remove": [
+   "/decoder/model.4/block.4/block/block.2/Mul",
+   "/decoder/model.4/block.4/block/block.2/Sin",
+   "/decoder/model.4/block.4/block/block.2/Constant",
+   "/decoder/model.4/block.4/block/block.2/Pow",
+   "/decoder/model.4/block.4/block/block.2/Reciprocal",
+   "/decoder/model.4/block.4/block/block.2/Mul_1",
+   "/decoder/model.4/block.4/block/block.2/Add",
+   "Identity_34"
+  ]
+ },
+ {
+  "sin": "/decoder/model.4/block.5/block/block.0/Sin",
+  "x": "/decoder/model.4/block.4/Add_output_0",
+  "alpha": "codec.decoder.model.4.block.5.block.0.alpha",
+  "C": 96,
+  "out": "/decoder/model.4/block.5/block/block.0/Add_output_0",
+  "variant": "identity",
+  "remove": [
+   "/decoder/model.4/block.5/block/block.0/Mul",
+   "/decoder/model.4/block.5/block/block.0/Sin",
+   "/decoder/model.4/block.5/block/block.0/Constant",
+   "/decoder/model.4/block.5/block/block.0/Pow",
+   "/decoder/model.4/block.5/block/block.0/Reciprocal",
+   "/decoder/model.4/block.5/block/block.0/Mul_1",
+   "/decoder/model.4/block.5/block/block.0/Add",
+   "Identity_33"
+  ]
+ },
+ {
+  "sin": "/decoder/model.4/block.5/block/block.2/Sin",
+  "x": "/decoder/model.4/block.5/block/block.1/Conv_output_0",
+  "alpha": "codec.decoder.model.4.block.5.block.2.alpha",
+  "C": 96,
+  "out": "/decoder/model.4/block.5/block/block.2/Add_output_0",
+  "variant": "identity",
+  "remove": [
+   "/decoder/model.4/block.5/block/block.2/Mul",
+   "/decoder/model.4/block.5/block/block.2/Sin",
+   "/decoder/model.4/block.5/block/block.2/Constant",
+   "/decoder/model.4/block.5/block/block.2/Pow",
+   "/decoder/model.4/block.5/block/block.2/Reciprocal",
+   "/decoder/model.4/block.5/block/block.2/Mul_1",
+   "/decoder/model.4/block.5/block/block.2/Add",
+   "Identity_32"
+  ]
+ },
+ {
+  "sin": "/decoder/model.4/block.8/block/block.0/Sin",
+  "x": "/decoder/model.4/block.5/Add_output_0",
+  "alpha": "codec.decoder.model.4.block.8.block.0.alpha",
+  "C": 96,
+  "out": "/decoder/model.4/block.8/block/block.0/Add_output_0",
+  "variant": "identity",
+  "remove": [
+   "/decoder/model.4/block.8/block/block.0/Mul",
+   "/decoder/model.4/block.8/block/block.0/Sin",
+   "/decoder/model.4/block.8/block/block.0/Constant",
+   "/decoder/model.4/block.8/block/block.0/Pow",
+   "/decoder/model.4/block.8/block/block.0/Reciprocal",
+   "/decoder/model.4/block.8/block/block.0/Mul_1",
+   "/decoder/model.4/block.8/block/block.0/Add",
+   "Identity_31"
+  ]
+ },
+ {
+  "sin": "/decoder/model.4/block.8/block/block.2/Sin",
+  "x": "/decoder/model.4/block.8/block/block.1/Conv_output_0",
+  "alpha": "codec.decoder.model.4.block.8.block.2.alpha",
+  "C": 96,
+  "out": "/decoder/model.4/block.8/block/block.2/Add_output_0",
+  "variant": "identity",
+  "remove": [
+   "/decoder/model.4/block.8/block/block.2/Mul",
+   "/decoder/model.4/block.8/block/block.2/Sin",
+   "/decoder/model.4/block.8/block/block.2/Constant",
+   "/decoder/model.4/block.8/block/block.2/Pow",
+   "/decoder/model.4/block.8/block/block.2/Reciprocal",
+   "/decoder/model.4/block.8/block/block.2/Mul_1",
+   "/decoder/model.4/block.8/block/block.2/Add",
+   "Identity_30"
+  ]
+ },
+ {
+  "sin": "/decoder/pre/pre.0/Sin",
+  "x": "/decoder/model.4/block.8/Add_output_0",
+  "alpha": "codec.decoder.wm_model.encoder_block.pre.0.alpha",
+  "C": 96,
+  "out": "/decoder/pre/pre.0/Add_output_0",
+  "variant": "identity",
+  "remove": [
+   "/decoder/pre/pre.0/Mul",
+   "/decoder/pre/pre.0/Sin",
+   "/decoder/pre/pre.0/Constant",
+   "/decoder/pre/pre.0/Pow",
+   "/decoder/pre/pre.0/Reciprocal",
+   "/decoder/pre/pre.0/Mul_1",
+   "/decoder/pre/pre.0/Add",
+   "Identity_29"
+  ]
+ }
+]
