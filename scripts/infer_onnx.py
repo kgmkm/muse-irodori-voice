@@ -142,6 +142,16 @@ def load_sessions(models_dir: Path, variant: str = 'int8', threads: int = 2) -> 
     so = ort.SessionOptions()
     so.intra_op_num_threads = threads
     so.inter_op_num_threads = 1
+    # Threading behavior only (numerics unchanged): with spin-wait left
+    # enabled, ORT's intra/inter-op worker threads busy-wait for the
+    # next task and burn shared CPU quota, starving the thread doing
+    # the work in serialized single-request inference. Measured on a
+    # shared-vCPU VM (~1.5 vCPU effective, ONNX Runtime 1.32.0): warm
+    # synthesis medians improved 8-11% at every sentence length with
+    # spinning disabled (paired A/B re-measurement: wall-clock ratio
+    # 1.107, 95% CI [1.083, 1.128]); generated output is unchanged.
+    so.add_session_config_entry('session.intra_op.allow_spinning', '0')
+    so.add_session_config_entry('session.inter_op.allow_spinning', '0')
 
     def load(path: Path) -> ort.InferenceSession:
         t0 = time.perf_counter()
