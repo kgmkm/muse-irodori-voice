@@ -1,73 +1,100 @@
 # muse-irodori-voice
 
-Muse の VM 上で **Irodori-TTS v4.1-Small-MF** の **ONNX int8 推論**を動かし、
-「自分のエージェント固有の声」を作るためのキットです。
+Muse の VM 上で **Irodori-TTS** を動かし、「自分のエージェント固有の声」を
+作るためのキットです。
 
-キャプション (文章) で声質を設計し、気に入った声は参照潜在として固定。
+キャプション (文章) で声質を設計し、気に入った声は参照として固定。
 文章ごとに分割生成して結合することで、長文でも安定した読み上げができます。
-推論パイプライン・参照潜在の固定スクリプト・検証済みのパラメータ・ハマりどころを
-一式まとめています。
+生成手順・声の固定方法・検証済みのパラメータ・ハマりどころを一式まとめています。
 
 > AI エージェント (Muse) がそのまま手順を辿って再現するための手順書は
 > [SKILL.md](SKILL.md)、実験の詳細な知見は [docs/findings.md](docs/findings.md) にあります。
 
+## 2つのエンジン
+
+| | v5 経路 (主軸) | v4.1 経路 (旧経路) |
+|---|---|---|
+| モデル | Irodori-TTS-v5-Small-MF | Irodori-TTS-v4.1-Small-MF |
+| ランタイム | [irodori-cpu](https://github.com/nyosegawa/irodori-cpu) (GGUF Q8_0 + int8) | ONNX Runtime int8 |
+| 声の固定 | 声ファイル (`*.voice.gguf`) | 参照潜在 (`*.npz`) |
+| 長文の区切り | 1区間 約120字 | 1区間 70〜80字 |
+| 向いている人 | 新規に声を作る人 | v4.1 で固定済みの声がある人 |
+
+新規は v5 経路がおすすめです。v4.1 で固定済みの声がある人は、そのまま
+使い続けることも、参照音声経由で v5 へ移行することもできます
+(手順は SKILL.md の「v4.1 → v5 移行」)。
+
 ## 特徴
 
-- **ONNX Runtime (CPU) のみで動作**：PyTorch 公式実装の推論フローを分割 ONNX グラフで
-  再現。公式の中間テンソルと段ごとに照合し、float 経路の一致を検証済み。
-- **高速**：公式 PyTorch 版の約 1/3 の生成時間 (下表)。Muse の標準 VM で実測。
-- **声の固定**：参照音声を潜在 (npz) として保存し、毎回読み込む方式。
-  声の同一性がテキストに依存せず安定し、生成も速くなる。
+- **CPU のみで動作**：Muse の標準 VM で実測済み。v5 経路は irodori-cpu の
+  int8 カーネルで、120字区切りの生成が約40秒 (下表)。
+- **声の固定**：参照音声から声ファイル (v5) / 参照潜在 (v4.1) を作って保存し、
+  毎回読み込む方式。声の同一性がテキストに依存せず安定します。
 - **感情リーク対策**：悲しい内容と楽しい内容を両方含む「混合文」で声を選定し、
-  その勝ちクリップを単一参照にすることで、楽しげな文も心配な文も
-  「同じ声のまま」読める。
-- **長文対応**：1区間 70〜80 字に分割生成し、0.4 秒間隔で結合するワークフロー。
-  `scripts/speak_long_text.py` を使うと、単一プロセスでトークナイザと ONNX モデルを
-  1回だけ読み込み、共通条件を使い回して高速に一括生成できる。
+  その勝ちクリップを参照にすることで、楽しげな文も心配な文も
+  「同じ声のまま」読めます。
+- **長文対応**：文の区切りで分割生成し、0.4 秒間隔で結合するワークフロー。
+  区切り長は実測で決定 (v5 は約120字。160字ではプチノイズが気になり、
+  100字では改善が頭打ちでした)。v4.1 経路では `scripts/speak_long_text.py`
+  を使うと、単一プロセスでトークナイザと ONNX モデルを1回だけ読み込み、
+  共通条件を使い回して高速に一括生成できます。
 
-## 実測 (Muse VM: 2 vCPU AVX-512 VNNI / RAM 7.7GB / onnxruntime 1.31.1 / Python 3.12)
+## 実測 (Muse VM)
 
-短い一文 (約7.5 秒の音声) での比較：
+v5 経路 (irodori-cpu 0.1.1、AVX-512 VNNI、int8)：
+
+| 条件 | 音声長 | 生成時間 | ピークメモリ | 備考 |
+|---|---|---|---|---|
+| RF キャプション選定 (約60字) | 12.5秒 | 約181秒 | 約2.7GB | 声の選定時のみ (40ステップ) |
+| **MF 120字区切り (標準形)** | 約25〜30秒 | **約38〜45秒** | 約4.1GB | 日常生成 |
+| MF 232字一発 | 51.2秒 | 約83秒 | 約5.7GB | 後半にノイズ、非推奨 |
+
+v4.1 経路 (2 vCPU AVX-512 VNNI / RAM 7.7GB / onnxruntime 1.31.1 / Python 3.12、
+短い一文・約7.5秒の音声での比較)：
 
 | 構成 | 生成のみ | 合計 | ピークメモリ | 備考 |
 |---|---|---|---|---|
 | PyTorch 公式 (MF) | 107 秒 | 約4分 | 3.9 GB | 透かし入り |
 | GGUF Q6_K (speech.cpp) | 169 秒 | 約3分 | 1.26 GB | 音質不良で不採用 |
 | ONNX float32 | 50 秒 | 84 秒 | 4.62 GB | 公式とほぼ一致を検証 |
-| **ONNX int8 (本キット)** | **37 秒** | **約59 秒** | **2.67 GB** | — |
+| **ONNX int8 (v4.1 経路)** | **37 秒** | **約59 秒** | **2.67 GB** | — |
 | ONNX int8 + 参照潜在キャッシュ | — | 1本 35〜52 秒 | 約2.8 GB | 毎回エンコードだと約260 秒 |
 
-## セットアップ
+## セットアップ (v5 経路)
 
 前提：
 
-- Linux x86_64 (AVX-512 VNNI があると速い)、Python 3.12
-- トークナイズ用に公式 [Aratako/Irodori-TTS](https://github.com/Aratako/Irodori-TTS)
-  のチェックアウト (`tokenizers` による高速経路を使えば公式 venv 構築不要、float 検証時のみ公式 venv を使用)
-- ディスク数 GB (モデル一式 + 公式 repo)
+- Linux x86_64 (AVX-512 があると速く、int8 には AVX512_VNNI が必要。
+  無い環境では f32 経路で約1.4倍遅くなります)
+- ディスク数 GB (モデル1本 約1.65GB × 2本)
 
-手順：
+手順の詳細は SKILL.md「v5 経路」を参照してください。要点だけ：
 
 ```bash
-# 1. ONNX モデルを取得 (重みは本 repo には含まれません)
-bash scripts/download_models.sh     # -> models/int8, models/f32
+# 1. irodori-cpu を導入 (インストールスクリプトは実行前に中身を確認すること)
+#    https://github.com/nyosegawa/irodori-cpu
 
-# 2. 推論用 venv (tokenizers を含めると torch レスで高速トークナイズが可能)
-uv venv .venv
-uv pip install --python .venv/bin/python onnxruntime==1.31.1 numpy soundfile pyloudnorm scipy tokenizers
+# 2. モデルを取得 (SHA-256 検証付き)
+irodori-cpu pull irodori-tts-v5-mf   # 日常生成用
+irodori-cpu pull irodori-tts-v5      # 声の選定用 (RF)
 
-# 3. トークナイズ (models/int8/tokenizer を使う場合は .venv のみ・torch レスで動作)
-.venv/bin/python scripts/tokenize_text.py \
-    --irodori-dir <irodori-tts> \
-    --tokenizer-dir models/int8/tokenizer \
-    --no-duration-features \
-    --text "こんにちは。今日もよろしくお願いします。" \
-    --caption "若い女性の声。明るく親しみやすく話す。" \
-    --out tokens.json
+# 3. 声を選ぶ (RF + Voice キャプション、シードを変えて5案)
+irodori-cpu say irodori-tts-v5 --precision int8 --voice none \
+    --voice-caption "若い女性の声。明るく親しみやすく話す。" \
+    --seed 3 --text "<混合文>" -o take.wav
 
-# 4. 生成 (参照なし)
-.venv/bin/python scripts/infer_onnx.py --variant int8 --tokens tokens.json --out out.wav
+# 4. 勝ちクリップを声ファイル化して固定
+irodori-cpu voice winner.wav my-voice.voice.gguf
+
+# 5. 日常生成 (MF + 声ファイル + Style 指定)
+irodori-cpu say irodori-tts-v5-mf --precision int8 \
+    --voice my-voice.voice.gguf --seed 3 \
+    --instructions "抑揚が豊か。明るく親しみやすく話す。" \
+    --text "こんにちは。今日もよろしくお願いします。" -o out.wav
 ```
+
+v4.1 経路のセットアップ (ONNX モデル取得・venv・トークナイズ) は
+SKILL.md「v4.1 経路」を参照してください。
 
 ## 使い方
 
@@ -83,41 +110,38 @@ uv pip install --python .venv/bin/python onnxruntime==1.31.1 numpy soundfile pyl
 特徴メモとして残すのも有効です (記録用で、キャプションに足しても
 声は寄りません)。
 
-### 声を固定する (参照潜在)
+v5 の MF モデルは Voice キャプションを受け付けないため、選定は RF モデル
+(`irodori-tts-v5`) で行い、日常生成は MF (`irodori-tts-v5-mf`) で回します。
 
-勝ちクリップ1本を参照にして、潜在を一度だけ作って保存します：
+### 声を固定する
 
-```bash
-.venv/bin/python scripts/make_ref_latents.py \
-    --clips winner.wav \
-    --out ref/my-voice.npz
-
-.venv/bin/python scripts/infer_onnx.py --variant int8 --tokens tokens.json \
-    --ref-latents ref/my-voice.npz --out out.wav
-```
-
-混合文の勝ちクリップは両方の感情の演技を含んでいるため、単一参照でも
-感情リークが起きにくいのがポイントです (楽しげなクリップだけを参照に
-すると、心配な文まで楽しげに引きずられます)。固定後は楽しい文と
+勝ちクリップを参照にして、声ファイル (v5) / 参照潜在 (v4.1) を一度だけ
+作って保存します。混合文の勝ちクリップは両方の感情の演技を含んでいるため、
+単一参照でも感情リークが起きにくいのがポイントです (楽しげなクリップだけを
+参照にすると、心配な文まで楽しげに引きずられます)。固定後は楽しい文と
 悲しい文を1本ずつ生成して、声の近さと感情の切り替わりを検証します。
-npz は各自の声そのものなので、**この repo には含めないでください**
-(各自が自分の声で作るものです)。
+声ファイル / npz は各自の声そのものなので、**この repo には含めないで
+ください** (各自が自分の声で作るものです)。
 
 ### 主要パラメータの決定値
 
-| パラメータ | 値 | 根拠 |
+| パラメータ | v5 経路 | v4.1 経路 |
 |---|---|---|
-| seed | 任意 (固定推奨) | 再現性は同一テキスト・同一条件の範囲 |
-| truncation_factor | 0.85 | ノイズ激減と表現力のバランス (0.7 は感情文が淡々に) |
-| 参照の正規化 | -16 LUFS | 公式 `ref_normalize_db` 準拠 |
-| 参照エンコード平均回数 | 8 回 (固定用) | サンプリング式エンコーダの事後平均近似 |
-| 長文の分割 | 1区間 70〜80 字 | 145 字一発では語の脱落/挿入が発生 |
-| 結合の間隔 | 0.4 秒 | `scripts/join_wavs.py --gap 0.4` |
+| seed | 任意 (固定推奨) | 任意 (固定推奨) |
+| 長文の分割 | 1区間 約120字 | 1区間 70〜80字 |
+| 結合の間隔 | 0.4 秒 | 0.4 秒 |
+| 精度 | int8 (VNNI 必須、無ければ f32) | ONNX int8 |
+| その他 | Style 指定は `--instructions` | truncation_factor 0.85、参照正規化 -16 LUFS |
 
 ### 長文を読む
 
 ```bash
-# 単一プロセスで分割・高速トークナイズ・モデル1回読込・条件再利用・結合まで一括実行
+# 文章を文の区切りで区切り長 (v5: 約120字 / v4.1: 70〜80字) ずつに分け、
+# それぞれ生成してから結合
+python3 scripts/join_wavs.py part1.wav part2.wav --gap 0.4 --out full.wav
+
+# v4.1 経路: 単一プロセスで分割・高速トークナイズ・モデル1回読込・
+# 条件再利用・結合まで一括実行
 .venv/bin/python scripts/speak_long_text.py \
     --irodori-dir <irodori-tts> \
     --caption "若い女性の声。明るく親しみやすく話す。" \
@@ -125,16 +149,12 @@ npz は各自の声そのものなので、**この repo には含めないで�
     --truncation-factor 0.85 \
     --text "長い文章。文ごとに自動分割して結合します。" \
     --out full.wav
-
-# 個別に生成したパートを結合だけ行う場合
-.venv/bin/python scripts/join_wavs.py part1.wav part2.wav --gap 0.4 --out full.wav
 ```
 
 ### ユースケース
 
-声は「事前生成してボイスメモとして届ける」形が前提です (生成は1本
-40〜90 秒オーダーで、リアルタイム会話には向きません)。その前提で、
-次のような使い方ができます。
+声は「事前生成してボイスメモとして届ける」形が前提です (リアルタイム
+会話には向きません)。その前提で、次のような使い方ができます。
 
 - **毎朝のニュースをボイスでお届け**：エージェントがまとめた朝のニュース
   ダイジェストを音声化し、スケジュール実行で決まった時刻に届ける。
@@ -153,32 +173,35 @@ npz は各自の声そのものなので、**この repo には含めないで�
 
 ## 罠と検証方法 (要約)
 
-- キャプションのトークナイズは**レアトークン分割 OFF** (本文のみ ON)。
-  間違えると尺予測がずれる。
-- `dacvae_encode.onnx` は**サンプリング式**で、同じ入力でも潜在が毎回変わる。
-  複数回平均で公式の事後平均に近似する。
+- v5 の MF モデルは Voice キャプション不可。声の設計は RF、日常生成は MF。
+- irodori-cpu の int8 は AVX512_VNNI 必須。無い環境では f32 (約1.4倍遅い)。
+- 区間を長くしすぎると後半にプチノイズが乗る (v5 は約120字が上限の目安)。
+  キャプションへの品質タグ追加 (「スタジオ録音」等) は長文で逆効果の
+  場合があり、標準には入れていません。
+- v4.1 経路：キャプションのトークナイズは**レアトークン分割 OFF**
+  (本文のみ ON)。間違えると尺予測がずれる。
+- v4.1 経路：`dacvae_encode.onnx` は**サンプリング式**で、同じ入力でも
+  潜在が毎回変わる。複数回平均で公式の事後平均に近似する。
 - 環境変数 `NO_PROXY` に IPv6 表記があるとダウンロードが落ちることがある。
-- 移植の検証は「公式 PyTorch の中間テンソルと段ごとに照合 → float 一致を確認 →
-  int8 に載せ替え」の順で行う。
 
 詳細は [docs/findings.md](docs/findings.md) を参照してください。
 
 ## モデルの入手先
 
-重みは再配布しません。各配布元から取得してください (download_models.sh が自動化)：
+重みは再配布しません。各配布元から取得してください：
+
+v5 経路：
+
+- ランタイム：[nyosegawa/irodori-cpu](https://github.com/nyosegawa/irodori-cpu)
+  (モデルは `irodori-cpu pull` が取得・検証します)
+- 公式実装・元モデル：[Aratako/Irodori-TTS](https://github.com/Aratako/Irodori-TTS) /
+  `Aratako/Irodori-TTS-v5-Small`、`Aratako/Irodori-TTS-v5-Small-MF`
+
+v4.1 経路 (download_models.sh が自動化)：
 
 - int8 + 共有 float グラフ：[Ryoppi/Irodori-TTS-v4.1-Small-MF-ONNX-int8](https://huggingface.co/Ryoppi/Irodori-TTS-v4.1-Small-MF-ONNX-int8) (Hugging Face)
 - float グラフ + 参照エンコーダ：[raratu/Onsei-iOS-Models](https://huggingface.co/raratu/Onsei-iOS-Models) の `v4.1-small-mf/` フォルダ
 - 公式実装・元モデル：[Aratako/Irodori-TTS](https://github.com/Aratako/Irodori-TTS) / `Aratako/Irodori-TTS-v4.1-Small-MF`
-
-配置：
-
-```
-models/
-  int8/  text_encoder_int8.onnx, dit_step_int8.onnx, duration.onnx,
-         context_kv.onnx, speaker_encoder.onnx, dacvae_decode.onnx, ...
-  f32/   text_encoder.onnx, dit_step.onnx, dacvae_encode.onnx, ...
-```
 
 ## 利用上のルール: 声優・キャラクターの声について
 
@@ -192,6 +215,9 @@ models/
   声に寄せようとする行為。
 - それを意図したプロンプトで AI エージェントを誘導する行為、
   および、そうして作られた音声そのものをアップロード・公開する行為。
+- 実在の人物やキャラクターの録音を参照音声として声ファイル / 参照潜在を
+  作る行為 (参照に使ってよいのは、本キットで生成した自分のエージェントの
+  声か、同意のある本人の声だけです)。
 
 声の希望は、固有名詞 (声優名・キャラクター名) ではなく、その声の雰囲気や
 特徴を表す言葉で伝えてください (例: 高めで若々しい、抑揚が大きい、
@@ -202,7 +228,9 @@ models/
 - 本 repo の**コード**は MIT License (LICENSE 参照)。
 - モデル重みのライセンスは各配布元に従います。Irodori-TTS 本体は MIT ですが
   倫理的制限 (同意のない他者のなりすまし等の禁止) が付随します。必ず確認してください。
-- この ONNX 経路では透かし (SilentCipher) は入りません。生成音声を公開する場合は
+- どちらの経路でも透かし (SilentCipher) は入りません。生成音声を公開する場合は
   AI 音声である旨の明示を推奨します。
-- 謝辞：Irodori-TTS 作者の Aratako 氏、ONNX 変換を公開された Ryoppi 氏・raratu 氏、
-  そして本キットの検証環境である Muse に感謝します。
+- 謝辞：Irodori-TTS 作者の Aratako 氏、irodori-cpu / speech.cpp の gyakuse 氏、
+  GGUF 変換を公開された sakasegawa 氏、ONNX 変換を公開された Ryoppi 氏・
+  raratu 氏、単一プロセス長文生成と torch レストークナイズを貢献された
+  mana2p 氏、そして本キットの検証環境である Muse に感謝します。
