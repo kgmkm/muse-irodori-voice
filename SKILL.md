@@ -1,6 +1,6 @@
 ---
 name: muse-irodori-voice
-description: Build a custom voice for your Muse agent on the Muse VM using Irodori-TTS — v5-Small-MF via irodori-cpu (main route: design a voice by caption, fix it as a voice file, read long texts in ~120-char segments) or v4.1-Small-MF via ONNX int8 (legacy route for already-fixed voices). Use when the user wants their agent to speak with its own voice (voice notes), or to reproduce/tune this voice pipeline.
+description: Build a custom voice for your Muse agent on the Muse VM using Irodori-TTS — v5-Small-PDD4 (DeNA-distilled) via irodori-cpu (main route: design a voice by caption, fix it as a voice file, read long texts in ~120-char segments, deliver as m4a) or v4.1-Small-MF via ONNX int8 (legacy route for already-fixed voices). Use when the user wants their agent to speak with its own voice (voice notes), or to reproduce/tune this voice pipeline.
 ---
 
 # Muse Irodori Voice — 自分のエージェントの声を作る
@@ -19,7 +19,7 @@ Muse の VM (CPU のみ) で Irodori-TTS を動かし、エージェント固有
 
 | | v5 経路 (主軸) | v4.1 経路 (旧経路) |
 |---|---|---|
-| モデル | Irodori-TTS-v5-Small-MF (4ステップ蒸留) | Irodori-TTS-v4.1-Small-MF |
+| モデル | Irodori-TTS-v5-Small-PDD4 (DeNA の4ステップ蒸留) + 蒸留decoder | Irodori-TTS-v4.1-Small-MF |
 | ランタイム | irodori-cpu (GGUF Q8_0 + int8 カーネル) | ONNX Runtime int8 |
 | 声の固定 | 声ファイル (`*.voice.gguf`) | 参照潜在 (`*.npz`) |
 | 長文の区切り | 1区間 約120字 | 1区間 70〜80字 |
@@ -58,9 +58,8 @@ Muse の VM (CPU のみ) で Irodori-TTS を動かし、エージェント固有
 
 - Linux x86_64。AVX-512 (F/BW/VL) があると速く、int8 カーネルには
   AVX512_VNNI が必要 (無い環境では f32 経路に落ちて遅くなる)。
-- RAM: 120字区切りの生成でピーク約1.9GB を実測 (irodori-cpu 0.1.7)。他の重い作業と
-  同時実行しないこと。
-- ディスク: モデル1本 約1.65GB (MF と RF の2本で約3.3GB)。
+- RAM: 120字区切りの生成でピーク約1.3GB を実測 (irodori-cpu 0.2.0)。
+- ディスク: モデル1本 約1.7GB (PDD4 と RF の2本で約3.4GB)。
 
 ## 手順 V1: irodori-cpu とモデルの準備
 
@@ -73,15 +72,16 @@ v4.1 モデルは動かない (v5 専用)。
    ホーム配下に限られるかを確認してから実行する。
    シェル設定ファイルを変更させたくない場合は `--no-modify-path` を付ける。
 2. モデルを取得する (取得時に SHA-256 が検証される)：
-   - 日常生成用：`irodori-cpu pull irodori-tts-v5-mf`
+   - 日常生成用：`irodori-cpu pull irodori-tts-v5-pdd4`
    - 声の選定用：`irodori-cpu pull irodori-tts-v5` (RF 版。手順 V2 で使う)
 3. 動作確認：`irodori-cpu --version` と、短い文の生成1本。
 
 ## 手順 V2: 声を選ぶ (RF + Voice キャプションで選定する)
 
-MF モデルは Voice キャプションを受け付けない (声は参照で与える設計)。
-そのため声の「設計と選定」は RF モデルで行い、勝ちクリップを声ファイル化
-して日常生成は MF で回す。
+日常生成モデル (PDD4) は声を参照で与えるのが本筋である。
+声の「設計と選定」は RF モデルで行い、勝ちクリップを声ファイル化
+して日常生成は PDD4 で回す。(PDD4 自体も Voice キャプションを受け付けるが、
+選定フローは RF で実測済みの手順を標準とする。)
 
 声はキャプションでは決まらない。**引き当てた声を参照で固定する**のが本筋で、
 この手順は「良い引きを効率よく引く」ための選定フローである。
@@ -118,8 +118,12 @@ MF モデルは Voice キャプションを受け付けない (声は参照で�
    - ポジティブなクリップだけを参照にすると声は揃うが、悲しい文が
      楽しげに引っ張られる「感情リーク」が起きる。参照には両方の
      感情の演技を含めること。
-2. 以後の日常生成は MF + 声ファイル：
-   `irodori-cpu say irodori-tts-v5-mf --precision int8 --voice my-voice.voice.gguf --seed 3 --instructions "<Style>" --text "<本文>" -o out.wav`
+2. 以後の日常生成は PDD4 + 蒸留decoder + 声ファイル：
+   `irodori-cpu say irodori-tts-v5-pdd4 --precision int8 --codec-decoder w384-48k --voice my-voice.voice.gguf --seed 3 --instructions "<Style>" --text "<本文>" -o out.wav`
+   - `--codec-decoder w384-48k` は DeNA の蒸留decoder (48kHz出力のまま復号が
+     約5倍速い)。省略すると元の decoder になり、区間あたり約5秒遅くなる。
+   - 公式 MF (`irodori-tts-v5-mf`) でも同じ声ファイルが使えるが、PDD4 の方が
+     読み誤り率・自然さで上回り、蒸留decoder込みで約1.8倍速い (実測)。
    - `--instructions` は Style キャプション (話し方の指定)。声そのものは
      声ファイルが決めるので、ここには抑揚・距離感・雰囲気を書く。
      例：「抑揚が豊か。息づかいが感じられる近い距離感で、明るく親しみやすく話す。」
@@ -137,7 +141,15 @@ MF モデルは Voice キャプションを受け付けない (声は参照で�
    120字がバランス点。)
 2. 区間ごとに同じ声ファイル・同じシード・同じ Style で生成する。
 3. 結合：`python3 scripts/join_wavs.py part1.wav part2.wav --gap 0.4 --out full.wav`
-4. 生成プロセスが終了し、ファイルが完成してから渡すこと。
+4. 渡す形は **m4a (AAC 96kbps) を標準**とする。irodori-cpu の出力は WAV のみで、
+   28秒の音声で WAV 約2.65MB に対して m4a は約350KB。携帯で聞く用途では
+   圧縮が効く。エンコードは ffmpeg の AAC で28秒分が約0.6秒と軽く、
+   生成と並列に回しても負担にならないが、結合・マスタリングの後に
+   完成ファイルへ1回かけるのが素直である：
+   `ffmpeg -i full.wav -c:a aac -b:a 96k full.m4a`
+   (Opus 64kbps はさらに小さく速いが、携帯側の再生互換は AAC が安全。
+   編集や再マスタリングの予定がある場合だけ WAV で渡す。)
+5. 生成プロセスが終了し、ファイルが完成してから渡すこと。
    書き出し途中のファイルを完成品として扱わない。
 
 ## 手順 V5 (任意): 仕上げのマスタリング
@@ -159,16 +171,17 @@ TTS 出力は無音部がデジタル無音で、ノイズゲートや AI ノイ
 のような品質タグを足す手は、短文では効く場合があったが長文では逆効果に
 なることもあり、声質も変わるため**標準には入れない** (実測済み)。
 
-## v5 実測 (Muse VM: AVX-512 VNNI / int8 / irodori-cpu 0.1.7)
+## v5 実測 (Muse VM: AVX-512 VNNI / int8 / irodori-cpu 0.2.0)
 
 | 条件 | 音声長 | 生成時間 | ピークメモリ | 備考 |
 |---|---|---|---|---|
-| RF キャプション選定 (約60字) | 12.5秒 | 約41秒 | 約2.1GB以下 | 40ステップ。選定時のみ |
-| MF 120字区切り | 約25〜30秒 | 約16〜22秒 | 約1.9GB | 日常生成の標準形。初回コールドもほぼ同等 |
+| RF キャプション選定 (約60字) | 12.5秒 | 約41秒 (0.1.7実測) | 約2.1GB以下 | 40ステップ。選定時のみ |
+| **PDD4+蒸留decoder 120字区切り** | 約25〜30秒 | **約7〜8秒** | 約1.3GB | 日常生成の標準形。RTFx 約4.5 |
+| MF 120字区切り | 約25〜30秒 | 約13〜16秒 | 約1.3GB | 公式MF。PDD4 の代替 |
 | MF 160字区切り | 約32〜38秒 | 約41〜64秒 (0.1.1実測) | 約4.7GB (同) | プチノイズが気になり不採用 |
 | MF 232字一発 | 51.2秒 | 約28秒 | 約2.1GB | 後半にノイズ、非推奨 |
 
-- 15秒程度のボイスメモなら生成10秒前後が目安。
+- 15秒程度のボイスメモなら生成4秒前後が目安 (PDD4+蒸留decoder)。
 - f32 経路は int8 の約1.4倍遅い (0.1.1実測、232字で113秒)。VNNI が無い環境では
   こちらになる。
 
@@ -176,7 +189,7 @@ TTS 出力は無音部がデジタル無音で、ノイズゲートや AI ノイ
 
 | 症状 | 原因と対処 |
 |---|---|
-| MF で Voice キャプションが効かない | 仕様。MF は参照専用。声の設計は RF で行い声ファイル化する (手順 V2・V3) |
+| MF で Voice キャプションが効かない | 仕様。MF は参照専用。声の設計は RF で行い声ファイル化する (手順 V2・V3)。PDD4 は受け付ける |
 | `--precision int8` が使えない | AVX512_VNNI が無い環境。f32 で生成する (約1.4倍遅い) |
 | 長文の後半にプチノイズ | 区間が長すぎる。約120字に分割する (手順 V4)。大きなポップは確率的にも混ざる |
 | メモリ不足で落ちる | 区間を短くする (ピークは区間長に比例)。他の重い作業と同時実行しない |
