@@ -46,7 +46,7 @@ v5 経路 (irodori-cpu 0.2.0、AVX-512 VNNI、int8)：
 
 | 条件 | 音声長 | 生成時間 | ピークメモリ | 備考 |
 |---|---|---|---|---|
-| RF キャプション選定 (約60字) | 12.5秒 | 約41秒 (0.1.7実測) | 約2.1GB以下 | 声の選定時のみ (40ステップ) |
+| PDD4 キャプション選定 (約60字) | 12.8秒 | 約4秒 | 約1.3GB | 声の選定。RF教師モデルだと約41秒 |
 | **PDD4+蒸留decoder 120字区切り (標準形)** | 約25〜30秒 | **約7〜8秒** | 約1.3GB | 日常生成。RTFx 約4.5 |
 | MF 120字区切り | 約25〜30秒 | 約13〜16秒 | 約1.3GB | 公式MF。代替 |
 | MF 232字一発 | 51.2秒 | 約28秒 | 約2.1GB | 後半にノイズ、非推奨 |
@@ -78,10 +78,10 @@ v4.1 経路 (2 vCPU AVX-512 VNNI / RAM 7.7GB / onnxruntime 1.31.1 / Python 3.12�
 
 # 2. モデルを取得 (SHA-256 検証付き)
 irodori-cpu pull irodori-tts-v5-pdd4 # 日常生成用 (DeNA PDD蒸留)
-irodori-cpu pull irodori-tts-v5      # 声の選定用 (RF)
+# 声の選定も PDD4 で行うため、追加モデルは不要 (RF は任意)
 
-# 3. 声を選ぶ (RF + Voice キャプション、シードを変えて5案)
-irodori-cpu say irodori-tts-v5 --precision int8 --voice none \
+# 3. 声を選ぶ (PDD4 + Voice キャプション、シードを変えて5案、1案約4秒)
+irodori-cpu say irodori-tts-v5-pdd4 --precision int8 --codec-decoder w384-48k --voice none \
     --voice-caption "若い女性の声。明るく親しみやすく話す。" \
     --seed 3 --text "<混合文>" -o take.wav
 
@@ -115,7 +115,7 @@ SKILL.md「v4.1 経路」を参照してください。
 特徴メモとして残すのも有効です (記録用で、キャプションに足しても
 声は寄りません)。
 
-選定は RF モデル (`irodori-tts-v5`) で行い、日常生成は DeNA の PDD4 蒸留モデル
+選定も日常生成も DeNA の PDD4 蒸留モデル
 (`irodori-tts-v5-pdd4` + 蒸留decoder `--codec-decoder w384-48k`) で回します。
 
 ### 声を固定する
@@ -178,7 +178,7 @@ python3 scripts/join_wavs.py part1.wav part2.wav --gap 0.4 --out full.wav
 
 ## 罠と検証方法 (要約)
 
-- 声の設計は RF、日常生成は PDD4+蒸留decoder。公式 MF は Voice キャプション不可。
+- 声の設計・選定・日常生成すべて PDD4+蒸留decoder。公式 MF は Voice キャプション不可。
 - irodori-cpu の int8 は AVX512_VNNI 必須。無い環境では f32 (約1.4倍遅い)。
 - 区間を長くしすぎると後半にプチノイズが乗る (v5 は約120字が上限の目安)。
   キャプションへの品質タグ追加 (「スタジオ録音」等) は長文で逆効果の
