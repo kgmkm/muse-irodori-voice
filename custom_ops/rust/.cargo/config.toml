@@ -1,0 +1,6 @@
+# Baseline ISA x86-64-v3, same as the C build (-march=x86-64-v3).
+# AVX-512 code paths are dispatched at runtime via CPU feature detection,
+# exactly like the C version, so the library stays loadable on any
+# x86-64-v3 host.
+[build]
+rustflags = ["-C", "target-cpu=x86-64-v3"]

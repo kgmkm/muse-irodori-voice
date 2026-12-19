@@ -1,0 +1,13 @@
+[package]
+name = "irodori-snake-op"
+version = "0.1.0"
+edition = "2021"
+description = "SnakeFused custom op for ONNX Runtime (Rust port of snake_fused_op.c)"
+license = "MIT"
+
+[lib]
+name = "irodori_snake_op"
+crate-type = ["cdylib"]
+
+[profile.release]
+opt-level = 3
